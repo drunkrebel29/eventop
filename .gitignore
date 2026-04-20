@@ -1,0 +1,18 @@
+# dependencies
+node_modules/
+
+# build
+dist/
+.next/
+
+# env
+.env
+
+# logs
+*.log
+
+# prisma
+prisma/dev.db
+
+# OS
+.DS_Store
