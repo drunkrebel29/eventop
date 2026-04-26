@@ -1,98 +1,240 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# EventOp — Event Lead Generation Platform
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A multi-vendor lead generation system for event services (decorators, caterers, event planners). Built with **NestJS + Prisma + PostgreSQL** (backend) and **Next.js** (frontend).
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Features
 
-## Description
+- Submit event leads via a sleek quote form
+- Auto-route leads to active vendors by city
+- WhatsApp integration — opens chat with each matching vendor
+- Lead-vendor tracking via `lead_vendors` table
+- REST API for leads and vendors
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+---
 
-## Project setup
+## Tech Stack
 
-```bash
-$ npm install
+| Layer    | Tech                          |
+| -------- | ----------------------------- |
+| Backend  | NestJS, Prisma ORM, TypeScript |
+| Database | PostgreSQL                    |
+| Frontend | Next.js 14 (App Router)       |
+| Runtime  | Node.js 18+                   |
+
+---
+
+## Project Structure
+
+```
+EventOp/
+├── src/                        # NestJS backend
+│   ├── leads/                  # Leads module (controller, service)
+│   ├── vendors/                # Vendors module (controller, service)
+│   ├── prisma/                 # Prisma service + module
+│   ├── app.module.ts
+│   └── main.ts
+├── prisma/
+│   ├── schema.prisma           # Database schema
+│   └── migrations/             # SQL migrations
+├── frontend/                   # Next.js frontend
+│   └── app/
+│       ├── page.tsx            # Home page
+│       └── quote/page.tsx      # Quote form page
+├── .env                        # Environment variables
+└── README.md
 ```
 
-## Compile and run the project
+---
+
+## Installation Guide (Arch Linux)
+
+### 1. Prerequisites
+
+Install Node.js, npm, and PostgreSQL:
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+sudo pacman -S nodejs npm postgresql
 ```
 
-## Run tests
+### 2. Setup PostgreSQL
+
+Initialize and start the PostgreSQL service:
 
 ```bash
-# unit tests
-$ npm run test
+# Initialize the database cluster (first time only)
+sudo -u postgres initdb -D /var/lib/postgres/data
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+# Start and enable the service
+sudo systemctl start postgresql
+sudo systemctl enable postgresql
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Create the database and user:
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# Switch to postgres user and open psql
+sudo -u postgres psql
+
+# Inside psql, run:
+CREATE USER eventop_user WITH PASSWORD 'your_password';
+CREATE DATABASE eventop OWNER eventop_user;
+\q
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### 3. Clone & Install
 
-## Resources
+```bash
+git clone <your-repo-url> EventOp
+cd EventOp
 
-Check out a few resources that may come in handy when working with NestJS:
+# Install backend dependencies
+npm install
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+# Install frontend dependencies
+cd frontend
+npm install
+cd ..
+```
 
-## Support
+### 4. Configure Environment
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Edit the `.env` file in the project root:
 
-## Stay in touch
+```bash
+cp .env.example .env   # or edit .env directly
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+Set your database connection string:
+
+```env
+DATABASE_URL="postgresql://eventop_user:your_password@localhost:5432/eventop?schema=public"
+```
+
+### 5. Run Database Migrations
+
+```bash
+npx prisma migrate dev
+```
+
+This creates all tables (`leads`, `vendors`, `lead_vendors`) and generates the Prisma client.
+
+### 6. Seed Sample Vendors (Optional)
+
+```bash
+PGPASSWORD=your_password psql -h localhost -U eventop_user -d eventop -c "
+INSERT INTO vendors (name, phone, city, is_active) VALUES
+  ('Raj Decorators', '919876543210', 'Kolkata', true),
+  ('Suman Caterers', '919876543211', 'Kolkata', true),
+  ('Puja Events', '919876543212', 'Kolkata', true);
+"
+```
+
+### 7. Configure WhatsApp Number
+
+Edit `frontend/app/quote/page.tsx` and replace the placeholder phone number:
+
+```ts
+const WHATSAPP_PHONE = "91XXXXXXXXXX"; // ← Replace with your actual number
+```
+
+### 8. Start the Application
+
+Open **two terminals**:
+
+**Terminal 1 — Backend (port 3000):**
+
+```bash
+cd EventOp
+npm run start:dev
+```
+
+**Terminal 2 — Frontend (port 3001):**
+
+```bash
+cd EventOp/frontend
+PORT=3001 npm run dev
+```
+
+### 9. Access the App
+
+| Service  | URL                          |
+| -------- | ---------------------------- |
+| Frontend | http://localhost:3001         |
+| API      | http://localhost:3000         |
+
+---
+
+## API Endpoints
+
+| Method | Endpoint              | Description                     |
+| ------ | --------------------- | ------------------------------- |
+| POST   | `/leads`              | Create a lead (auto-maps vendors) |
+| GET    | `/leads`              | List all leads (latest first)   |
+| GET    | `/vendors?city=kolkata` | Active vendors filtered by city |
+
+### Example: Create a Lead
+
+```bash
+curl -X POST http://localhost:3000/leads \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Rahul Sharma",
+    "phone": "9876543210",
+    "event_type": "wedding",
+    "guest_count": 200,
+    "budget": 500000,
+    "city": "Kolkata"
+  }'
+```
+
+---
+
+## Database Schema
+
+```
+┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│    leads     │     │ lead_vendors │     │   vendors    │
+├──────────────┤     ├──────────────┤     ├──────────────┤
+│ id (PK)      │◄────│ lead_id (FK) │     │ id (PK)      │
+│ name         │     │ vendor_id(FK)│────►│ name         │
+│ phone        │     │ sent_at      │     │ phone        │
+│ event_type   │     └──────────────┘     │ city         │
+│ guest_count  │                          │ is_active    │
+│ budget?      │                          └──────────────┘
+│ city         │
+│ created_at   │
+└──────────────┘
+```
+
+---
+
+## Troubleshooting
+
+### PostgreSQL won't start
+```bash
+sudo systemctl status postgresql
+journalctl -xeu postgresql
+```
+
+### Port already in use
+```bash
+# Check what's using port 3000/3001
+lsof -i :3000
+kill -9 <PID>
+```
+
+### Prisma client out of sync
+```bash
+npx prisma generate
+```
+
+### Reset database completely
+```bash
+npx prisma migrate reset
+```
+
+---
 
 ## License
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+MIT
